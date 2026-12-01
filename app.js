@@ -311,7 +311,6 @@
       // Examen de ascenso online (repo Examenes-Emi, proyecto examenes-emi en Vercel).
       link: "https://examenes-emi.vercel.app/?marca=sabores",
     },
-    // Foto pendiente: assets/photos/equipo-brenda-vidarte.jpg (hasta entonces se ven las iniciales).
     { id: "brenda", name: "Brenda Vidarte", role: "Capacitadora", color: "#6a4c93" },
   ];
 
