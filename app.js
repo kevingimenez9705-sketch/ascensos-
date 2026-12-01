@@ -1403,7 +1403,7 @@
         const rech = r.rechazados || [];
         await cargarCitaciones();
         const m = document.getElementById("citaMsg");
-        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo citar: ${e.message}.`;
         btn.disabled = false;
@@ -1573,7 +1573,7 @@
         const rech = r.rechazados || [];
         await cargarHabilitaciones();
         const m = document.getElementById("habMsg");
-        if (m) m.textContent = `${r.cargados} habilitado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} habilitado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo habilitar: ${e.message}.`;
         btn.disabled = false;

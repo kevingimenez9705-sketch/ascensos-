@@ -225,7 +225,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3639 6883",
                 email: "marianella.yniguez@saboresexpress.com.ar",
-                locales: ["El Talar", "Pacheco 1", "Del Viso", "Grand Bourg", "Pilar 1", "Pilar 2"],
+                locales: ["El Talar", "Pacheco 1", "Pacheco 3", "Del Viso", "Grand Bourg", "Pilar 1", "Pilar 2"],
               },
               {
                 id: "camila-fredes",
@@ -518,22 +518,6 @@ const ASCENSOS_DATA = {
                 phone: "11 5601 3213",
                 email: "douglas.seprum@saboresexpress.com.ar",
                 locales: ["Belgrano", "Lavalle 1", "Tucuman", "Florida", "Retiro", "Palermo"],
-              },
-            ],
-          },
-          {
-            id: "sabores-sin-asignar",
-            name: "Sin asignar",
-            role: "Locales sin regional",
-            grupo: true,
-            asistente: null,
-            zonales: [
-              {
-                id: "sabores-sin-zonal",
-                name: "Sin zonal",
-                role: "Pendiente de asignar",
-                grupo: true,
-                locales: ["Pacheco 3"],
               },
             ],
           },
