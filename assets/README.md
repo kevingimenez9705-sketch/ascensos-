@@ -52,7 +52,7 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Nombre | Rol | Archivo esperado |
 |---|---|---|
 | Mauro Dalla Valle | GTE Comercial | `assets/photos/sabores-mauro-dalla-valle.jpg` (o `.png`) |
-| Ivo Pisaniello | GTE Regional | `assets/photos/sabores-ivo-pisaniello.jpg` (o `.png`) |
+| Sebastian Calderon | GTE Regional | `assets/photos/sabores-sebastian-calderon.jpg` (o `.png`) |
 | Isabel Leal | Asistente de Operaciones | `assets/photos/sabores-isabel-leal.jpg` (o `.png`) |
 | Tomas Moreno | GTE Zonal | `assets/photos/sabores-tomas-moreno.jpg` (o `.png`) |
 | Greisnell Mejias | GTE Zonal | `assets/photos/sabores-greisnell-mejias.jpg` (o `.png`) |
@@ -65,7 +65,6 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Camila Fredes | GTE Zonal | `assets/photos/sabores-camila-fredes.jpg` (o `.png`) |
 | Pamela Maidana | GTE Zonal | `assets/photos/sabores-pamela-maidana.jpg` (o `.png`) |
 | Melanie Pueblas | GTE Zonal | `assets/photos/sabores-melanie-pueblas.jpg` (o `.png`) |
-| Cecilia Montoya | GTE Zonal | `assets/photos/sabores-cecilia-montoya.jpg` (o `.png`) |
 | Pamela Gimenez | GTE Zonal | `assets/photos/sabores-pamela-gimenez.jpg` (o `.png`) |
 | Agustin Sbampato | GTE Regional | `assets/photos/sabores-agustin-sbampato.jpg` (o `.png`) |
 | Natalia Giorgi | Asistente de Operaciones | `assets/photos/sabores-natalia-giorgi.jpg` (o `.png`) |
@@ -83,6 +82,7 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Veronica Gonzalez | GTE Zonal | `assets/photos/sabores-veronica-gonzalez.jpg` (o `.png`) |
 | Aylen Ponce | GTE Zonal | `assets/photos/sabores-aylen-ponce.jpg` (o `.png`) |
 | Micaela Ponce | GTE Zonal | `assets/photos/sabores-micaela-ponce.jpg` (o `.png`) |
+| Mayra Basone | GTE Zonal (entrenando) | `assets/photos/sabores-mayra-basone.jpg` (o `.png`) |
 | Giovanna Solerez | GTE Zonal | `assets/photos/sabores-giovanna-solerez.jpg` (o `.png`) |
 | Lucia Velez | GTE Regional | `assets/photos/sabores-lucia-velez.jpg` (o `.png`) |
 | Emanuel Mazueco | Asistente de Operaciones | `assets/photos/sabores-emanuel-mazueco.jpg` (o `.png`) |

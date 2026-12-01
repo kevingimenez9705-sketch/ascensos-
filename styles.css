@@ -1530,3 +1530,6 @@ body.intro-active main#app { padding-top: 28px; }
 .det-lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 .det-lista li { font-size: 13px; }
 .det-lista small { display: block; color: var(--ink-soft); margin-top: 2px; }
+
+/* Personal del local: fecha del último examen */
+.person-date { color: var(--ink-soft); font-size: 12px; margin-left: 4px; white-space: nowrap; }

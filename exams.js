@@ -418,6 +418,14 @@ const ExamStore = (function () {
     await rpcConClave("borrar_habilitacion", { p_id: id });
   }
 
+  // ---------- Personal por local (listado de RR.HH. en Supabase) ----------
+  // [{ dni, apellido, nombre, puesto, nivel, aprobados, proximo, ultimo_nivel,
+  //    ultimo_porcentaje, ultima_condicion, ultimo_fecha }]
+  async function personalLocal(marca, local) {
+    const res = await rpcConClave("personal_local", { p_marca: marca, p_local: local });
+    return (await res.json()) || [];
+  }
+
   return {
     ensureLoaded,
     update,
@@ -430,6 +438,7 @@ const ExamStore = (function () {
     habilitaciones,
     habilitar,
     borrarHabilitacion,
+    personalLocal,
     retry,
     isLoaded,
     getError,
