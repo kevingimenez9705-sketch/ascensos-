@@ -1343,7 +1343,7 @@
           <details class="cita-pegar">
             <summary>Citar varios a la vez (pegar desde Excel)</summary>
             <textarea name="lista" rows="5" placeholder="Una persona por fila: DNI · Nivel · Nombre · Apellido · Local&#10;30111222	Entrenador	Ana	Pérez	Boedo"></textarea>
-            <p class="exam-form-hint">Si pegás una lista, se usan la marca y la fecha de arriba y se ignoran los demás campos.</p>
+            <p class="exam-form-hint">Si pegás una lista, se usan la marca y la fecha de arriba y se ignoran los demás campos. El nombre y el local se toman del registro de cada persona; en Mania el local tiene que ser uno de la lista.</p>
           </details>
           <div class="exam-form-actions">
             <span class="cita-msg" id="citaMsg"></span>
@@ -1403,7 +1403,7 @@
         const rech = r.rechazados || [];
         await cargarCitaciones();
         const m = document.getElementById("citaMsg");
-        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, DNI sin registrar en el manual o local fuera de la lista): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo citar: ${e.message}.`;
         btn.disabled = false;
