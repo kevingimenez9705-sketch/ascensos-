@@ -1533,3 +1533,15 @@ body.intro-active main#app { padding-top: 28px; }
 
 /* Personal del local: fecha del último examen */
 .person-date { color: var(--ink-soft); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+
+/* Local "Próximamente" (apertura pendiente según el organigrama oficial) */
+.local-proximo {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  background: #fef3c7;
+  color: #92400e;
+  white-space: nowrap;
+}
