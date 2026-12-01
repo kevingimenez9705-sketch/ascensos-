@@ -311,6 +311,8 @@
       // Examen de ascenso online (repo Examenes-Emi, proyecto examenes-emi en Vercel).
       link: "https://examenes-emi.vercel.app/?marca=sabores",
     },
+    // Foto pendiente: assets/photos/equipo-brenda-vidarte.jpg (hasta entonces se ven las iniciales).
+    { id: "brenda", name: "Brenda Vidarte", role: "Capacitadora", color: "#6a4c93" },
   ];
 
   const QUICK_LINKS = [
@@ -321,7 +323,8 @@
     // Manuales operativos interactivos (repo Examenes-Emi): ingreso por DNI y contenido según el puesto.
     { name: "Manual interactivo", sub: "Sabores Express", image: "assets/logos/quick-manual-sabores.png", color: "#b08a4e", href: "https://examenes-emi.vercel.app/manual/sabores.html" },
     { name: "Manual interactivo", sub: "Extremas", image: "assets/logos/quick-manual-extremas.png", color: "#e3262f", href: "https://examenes-emi.vercel.app/manual/extremas.html" },
-    { name: "Biblioteca de Capacitaciones", image: "assets/logos/quick-biblioteca.png", color: "#2b4c6f", href: null },
+    // Tareas del día del equipo (daylist.html, guarda el progreso en el navegador).
+    { name: "Daylist", image: "assets/logos/quick-daylist.svg", color: "#0b4f91", href: "daylist.html" },
     { name: "Cronograma", image: "assets/logos/quick-cronograma.png", color: "#4f7cac", href: "https://drive.google.com/drive/folders/1WZSoQy1FUWbYL7t59VOnan_2ojABiwJg?usp=sharing" },
   ];
 
