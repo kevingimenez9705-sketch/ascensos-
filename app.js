@@ -671,7 +671,8 @@
           .map((local) => {
             const count = ExamStore.countForLocal(brand.id, local);
             const badge = count > 0 ? `<span class="local-badge">${count}</span>` : "";
-            return `<li><button class="local-link" data-zonal="${zonal.id}" data-local="${slugify(local)}">${icon("building", { size: 13 })} ${escapeHtml(local)}${badge}</button></li>`;
+            const prox = (brand.proximamente || []).includes(local) ? `<span class="local-proximo">Próximamente</span>` : "";
+            return `<li><button class="local-link" data-zonal="${zonal.id}" data-local="${slugify(local)}">${icon("building", { size: 13 })} ${escapeHtml(local)}${prox}${badge}</button></li>`;
           })
           .join("");
         const zonalStats = ExamStore.statsForLocalNames(brand.id, zonal.locales);
