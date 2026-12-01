@@ -288,7 +288,7 @@
         if (!r.grupo) people += 1;
         if (r.asistente) people += 1;
         r.zonales.forEach((z) => {
-          people += 1;
+          if (!z.grupo) people += 1;
           locales += z.locales.length;
         });
       });
@@ -773,7 +773,7 @@
           ${brandLogo(brand)}
           <div>
             <h2>${escapeHtml(localName)}</h2>
-            <p>${escapeHtml(zonal.name)} (GTE Zonal) · ${escapeHtml(regional.name)} · ${escapeHtml(brand.name)}</p>
+            <p>${escapeHtml(zonal.name)} (${escapeHtml(zonal.role || "GTE Zonal")}) · ${escapeHtml(regional.name)} · ${escapeHtml(brand.name)}</p>
           </div>
         </div>
         <button class="btn-primary" id="toggleFormBtn" style="--brand-color:${brand.color}">${icon("plus", { size: 14 })} Cargar examen</button>
@@ -810,6 +810,12 @@
           </tbody>
         </table>
       </div>
+
+      <div class="section-head section-head-spaced">
+        <h2>Personal del local</h2>
+        <p>Listado de RR.HH. con su puesto y cómo va con los exámenes online.</p>
+      </div>
+      <div id="personalLocal"></div>
     `;
 
     document.getElementById("backLink").addEventListener("click", () => {
@@ -850,6 +856,64 @@
     });
 
     wireRowActions(appEl);
+    pintarPersonal(brand, localName);
+  }
+
+  // ---------- Personal del local (listado de RR.HH. en Supabase) ----------
+  // Pide la clave de Capacitación porque muestra DNIs. El puesto habilita el
+  // examen siguiente y las partes del manual (ver Examenes-Emi, personal_listado).
+  function pintarPersonal(brand, localName) {
+    const cont = document.getElementById("personalLocal");
+    if (!cont) return;
+    if (!ExamStore.tieneClave() && !pintarPersonal.pedida) {
+      cont.innerHTML = `<button class="btn-primary" id="verPersonal" style="--brand-color:${brand.color}">${icon("lock", { size: 13 })} Ver personal (pide la clave de Capacitación)</button>`;
+      document.getElementById("verPersonal").addEventListener("click", () => {
+        pintarPersonal.pedida = true;
+        pintarPersonal(brand, localName);
+      });
+      return;
+    }
+    cont.innerHTML = `<p class="empty-table">Cargando personal…</p>`;
+    ExamStore.personalLocal(brand.id, localName).then((filas) => {
+      if (!document.body.contains(cont)) return;
+      if (!filas.length) {
+        cont.innerHTML = `<p class="empty-table">No hay personal cargado para este local.</p>`;
+        return;
+      }
+      const nivel = (n) => NIVELES_ONLINE[n] || n;
+      const cuenta = (n) => filas.filter((f) => f.nivel === n).length;
+      const resumen = [
+        [cuenta("gerente"), "gerente", "gerentes"], [cuenta("encargado"), "encargado", "encargados"],
+        [cuenta("entrenador"), "entrenador", "entrenadores"], [cuenta("crew"), "empleado", "empleados"],
+      ].filter(([n]) => n).map(([n, uno, varios]) => `${n} ${n === 1 ? uno : varios}`).join(" · ");
+      const rows = filas.map((f) => {
+        const ultimo = f.ultimo_nivel
+          ? `${escapeHtml(nivel(f.ultimo_nivel))} · ${f.ultimo_porcentaje ?? "—"}% <span class="resultado-badge resultado-${f.ultima_condicion === "Aprobado" ? "aprobado" : "desaprobado"}">${escapeHtml(f.ultima_condicion || "—")}</span>
+             <span class="person-date">${escapeHtml(new Date(f.ultimo_fecha).toLocaleDateString("es-AR"))}</span>`
+          : "—";
+        return `
+          <tr>
+            <td>${escapeHtml(f.apellido)}, ${escapeHtml(f.nombre)}</td>
+            <td>${escapeHtml(f.dni)}</td>
+            <td>${escapeHtml(f.puesto)}</td>
+            <td>${(f.aprobados || []).length ? f.aprobados.map((a) => escapeHtml(nivel(a))).join(", ") : "—"}</td>
+            <td>${f.proximo ? escapeHtml(nivel(f.proximo)) : "Completo"}</td>
+            <td>${ultimo}</td>
+          </tr>`;
+      }).join("");
+      cont.innerHTML = `
+        <p class="exam-form-hint">${filas.length} ${filas.length === 1 ? "persona" : "personas"} · ${resumen}</p>
+        <div class="table-scroll">
+          <table class="exam-table">
+            <thead>
+              <tr><th>Apellido y nombre</th><th>DNI</th><th>Puesto</th><th>Aprobó</th><th>Próximo examen</th><th>Último examen online</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }).catch((e) => {
+      if (document.body.contains(cont)) cont.innerHTML = `<p class="empty-table">No se pudo cargar el personal: ${escapeHtml(e.message)}.</p>`;
+    });
   }
 
   // ---------- Acciones por examen (corregir / borrar) ----------
@@ -1339,7 +1403,7 @@
         const rech = r.rechazados || [];
         await cargarCitaciones();
         const m = document.getElementById("citaMsg");
-        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} citado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo citar: ${e.message}.`;
         btn.disabled = false;
@@ -1509,7 +1573,7 @@
         const rech = r.rechazados || [];
         await cargarHabilitaciones();
         const m = document.getElementById("habMsg");
-        if (m) m.textContent = `${r.cargados} habilitado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} habilitado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo habilitar: ${e.message}.`;
         btn.disabled = false;
