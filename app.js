@@ -877,8 +877,14 @@
       return;
     }
     cont.innerHTML = `<p class="empty-table">Cargando personal…</p>`;
-    ExamStore.personalLocal(brand.id, localName).then((filas) => {
+    Promise.all([
+      ExamStore.personalLocal(brand.id, localName),
+      PLAN_MARCAS.includes(brand.id) ? ExamStore.planLocal(brand.id, localName).catch(() => []) : Promise.resolve([]),
+    ]).then(([filas, planes]) => {
       if (!document.body.contains(cont)) return;
+      const plan = {};
+      planes.forEach((p) => { plan[p.dni] = p; });
+      const conPlan = PLAN_MARCAS.includes(brand.id);
       if (!filas.length) {
         cont.innerHTML = `<p class="empty-table">No hay personal cargado para este local.</p>`;
         return;
@@ -895,13 +901,14 @@
              <span class="person-date">${escapeHtml(new Date(f.ultimo_fecha).toLocaleDateString("es-AR"))}</span>`
           : "—";
         return `
-          <tr>
+          <tr${conPlan ? ` class="row-plan" data-dni="${escapeHtml(f.dni)}" title="Ver plan de carrera"` : ""}>
             <td>${escapeHtml(f.apellido)}, ${escapeHtml(f.nombre)}</td>
             <td>${escapeHtml(f.dni)}</td>
             <td>${escapeHtml(f.puesto)}</td>
             <td>${(f.aprobados || []).length ? f.aprobados.map((a) => escapeHtml(nivel(a))).join(", ") : "—"}</td>
             <td>${f.proximo ? escapeHtml(nivel(f.proximo)) : "Completo"}</td>
             <td>${ultimo}</td>
+            ${conPlan ? `<td>${planCelda(plan[f.dni])}</td>` : ""}
           </tr>`;
       }).join("");
       cont.innerHTML = `
@@ -909,14 +916,349 @@
         <div class="table-scroll">
           <table class="exam-table">
             <thead>
-              <tr><th>Apellido y nombre</th><th>DNI</th><th>Puesto</th><th>Aprobó</th><th>Próximo examen</th><th>Último examen online</th></tr>
+              <tr><th>Apellido y nombre</th><th>DNI</th><th>Puesto</th><th>Aprobó</th><th>Próximo examen</th><th>Último examen online</th>${conPlan ? "<th>Plan de carrera</th>" : ""}</tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
-        </div>`;
+        </div>
+        ${conPlan ? `<p class="exam-form-hint">Tocá a una persona para ver su plan de carrera y tildar talleres o evaluaciones.</p>` : ""}`;
+      cont.querySelectorAll("tr.row-plan").forEach((tr) => tr.addEventListener("click", () =>
+        openPlanDialog(brand, tr.dataset.dni, () => pintarPersonal(brand, localName))));
     }).catch((e) => {
       if (document.body.contains(cont)) cont.innerHTML = `<p class="empty-table">No se pudo cargar el personal: ${escapeHtml(e.message)}.</p>`;
     });
+  }
+
+  // ---------- Plan de carrera (Supabase) ----------
+  // 4 niveles: Polivalente, Entrenador, Encargado de turno y Gerente. Los checks salen del manual,
+  // del cronograma del entrenador, del examen online, de los talleres (DNI + código del día) o los
+  // tilda Capacitación. Quien sigue el plan rinde con el nivel completo y citado a sala.
+  const PLAN_NIVELES = ["Polivalente", "Entrenador", "Encargado de turno", "Gerente"];
+  const PLAN_MARCAS = ["sabores", "hex"];
+  const PLAN_EDITABLE = { taller: true, evaluacion: true, capacitacion: true };
+  const PLAN_FUENTE = {
+    puesto: "Aprobado por puesto", examen: "Examen online", manual: "Del manual",
+    cronograma: "Cronograma del entrenador", taller: "Taller con código", capacitacion: "Capacitación",
+  };
+  const PLAN_PENDIENTE = {
+    manual: "Se completa al leer las fichas y tildar las actividades del manual",
+    cronograma_aprendiz: "Se completa cuando su entrenador termina los objetivos del cronograma",
+    cronograma_entrenador: "Se completa al terminar los objetivos del cronograma de un aprendiz",
+    examen: "Examen online",
+    taller: "Taller: con el código del día o tildado acá",
+    evaluacion: "La tilda Capacitación",
+    capacitacion: "La tilda Capacitación",
+  };
+  const fechaCorta = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
+
+  // Celda "Plan de carrera" de la tabla de personal.
+  function planCelda(p) {
+    if (!p) return "—";
+    let cls = "resultado-pendiente";
+    let txt = `Faltan ${p.total - p.hechos}`;
+    if (p.referente) { cls = "resultado-aprobado"; txt = "★ Referente Zonal"; }
+    else if (p.aprobado_hasta >= p.nivel) { cls = "resultado-no-asistio"; txt = "Aprobado por puesto"; }
+    else if (p.completo && p.citado) { cls = "resultado-aprobado"; txt = "Citado hoy"; }
+    else if (p.completo && p.nivel < 4) { cls = "resultado-aprobado"; txt = "Listo para citar"; }
+    else if (p.completo) { cls = "resultado-aprobado"; txt = "Completo"; }
+    const pct = p.total ? Math.round((p.hechos / p.total) * 100) : 0;
+    return `<div class="plan-celda"><span>Nivel ${p.nivel} · ${p.hechos}/${p.total}</span>
+      <span class="plan-bar"><i style="width:${pct}%"></i></span>
+      <span class="resultado-badge ${cls}">${escapeHtml(txt)}</span></div>`;
+  }
+
+  function planEstadoTexto(plan) {
+    const ex = plan.examen ? NIVELES_ONLINE[plan.examen] : null;
+    if (plan.referente_zonal) return "★ Nivel 4 completo: referente para subir a Gerente Zonal.";
+    if (!plan.sigue_plan) return `Nivel ${plan.nivel} aprobado por su puesto.` + (ex ? ` Rinde el examen de ${ex} como hasta ahora.` : "");
+    if (plan.completo && ex) return plan.citado_hoy
+      ? `Nivel completo y citado hoy: ya puede rendir el examen de ${ex}.`
+      : `Nivel completo: listo para citar a sala para el examen de ${ex}.`;
+    const falta = (plan.faltan || []).join(", ");
+    return ex ? `Para el examen de ${ex} le falta: ${falta}.` : `Para ser referente a Zonal le falta: ${falta}.`;
+  }
+
+  // Ficha del plan de una persona; Capacitación tilda talleres, evaluaciones, sanciones y caja.
+  async function openPlanDialog(brand, dni, onChange) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "edit-dialog plan-dialog";
+    dlg.innerHTML = `<div class="exam-form"><p class="empty-table">Cargando plan de carrera…</p></div>`;
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    let cambio = false;
+    dlg.addEventListener("close", () => { dlg.remove(); if (cambio && onChange) onChange(); });
+    let plan;
+    const pintar = () => {
+      const items = plan.items || [];
+      const col = (n) => `
+        <div class="plan-col${n < plan.nivel ? " done" : n === plan.nivel ? " cur" : ""}">
+          <div class="plan-pin">${n}</div>
+          <b>${escapeHtml(PLAN_NIVELES[n - 1])}</b>
+          ${items.filter((i) => i.nivel === n && !i.gate).map((i) => {
+            const editable = PLAN_EDITABLE[i.tipo] && i.fuente !== "puesto";
+            const det = i.ok ? `${PLAN_FUENTE[i.fuente] || ""}${i.fecha ? " · " + fechaCorta(i.fecha) : ""}` : PLAN_PENDIENTE[i.tipo] || "";
+            return `<label class="plan-it${i.ok ? " ok" : ""}${editable ? " editable" : ""}">
+              <input type="checkbox" data-item="${escapeHtml(i.id)}"${i.ok ? " checked" : ""}${editable ? "" : " disabled"}>
+              <span>${escapeHtml(i.nombre)}<small>${escapeHtml(det)}</small></span></label>`;
+          }).join("")}
+        </div>`;
+      dlg.innerHTML = `
+        <div class="exam-form">
+          <h3>${escapeHtml([plan.nombre, plan.apellido].filter(Boolean).join(" "))} <small class="plan-sub">DNI ${escapeHtml(dni)}${plan.local ? " · " + escapeHtml(plan.local) : ""}</small></h3>
+          <p class="plan-estado ${plan.completo || !plan.sigue_plan ? "ok" : "no"}">${escapeHtml(planEstadoTexto(plan))}</p>
+          <div class="plan-grid">${[1, 2, 3, 4].map(col).join("")}</div>
+          <p class="exam-form-hint">Los ítems grises se completan solos (manual, cronograma y examen). Talleres, evaluaciones, sanciones y caja los tilda Capacitación; los talleres también se registran con el código del día.</p>
+          <div class="exam-form-actions"><button type="button" class="btn-ghost" data-close>Cerrar</button></div>
+        </div>`;
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      dlg.querySelectorAll("input[data-item]:not([disabled])").forEach((cb) => {
+        cb.addEventListener("change", async () => {
+          dlg.querySelectorAll("input[data-item]").forEach((x) => { x.disabled = true; });
+          try {
+            plan = await ExamStore.planMarcar(brand.id, dni, cb.dataset.item, cb.checked);
+            cambio = true;
+          } catch (err) {
+            alert(`No se pudo guardar: ${err.message}.`);
+          }
+          pintar();
+        });
+      });
+    };
+    try {
+      plan = await ExamStore.planPersona(brand.id, dni);
+    } catch (err) {
+      dlg.innerHTML = `<div class="exam-form"><p class="empty-table">No se pudo cargar el plan: ${escapeHtml(err.message)}.</p><div class="exam-form-actions"><button type="button" class="btn-ghost" data-close>Cerrar</button></div></div>`;
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      return;
+    }
+    if (!plan) {
+      dlg.innerHTML = `<div class="exam-form"><p class="empty-table">Ese DNI no está registrado en esta marca.</p><div class="exam-form-actions"><button type="button" class="btn-ghost" data-close>Cerrar</button></div></div>`;
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      return;
+    }
+    pintar();
+  }
+
+  // ---------- Pantalla "Plan de carrera": talleres con código y listos para citar ----------
+  const planUI = { talleres: null, sesiones: null, listos: null, listosMarca: "sabores", error: null, pedida: false, refresco: null };
+  const URL_TALLER = "https://examenes-emi.vercel.app/taller.html";
+
+  function qrSvg(texto, celda) {
+    try {
+      if (typeof qrcode !== "function") return "";
+      const qr = qrcode(0, "M");
+      qr.addData(texto);
+      qr.make();
+      return qr.createSvgTag({ cellSize: celda || 4, margin: 2, scalable: true });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  async function cargarPlanCarrera() {
+    try {
+      const [talleres, sesiones, listos] = await Promise.all([
+        planUI.talleres ? Promise.resolve(planUI.talleres) : ExamStore.planTalleres(),
+        ExamStore.tallerSesiones(),
+        ExamStore.planListos(planUI.listosMarca),
+      ]);
+      Object.assign(planUI, { talleres, sesiones, listos, error: null });
+    } catch (e) {
+      planUI.error = e.message;
+    }
+    if (window.location.hash === "#/plan-carrera") renderPlanCarrera();
+  }
+
+  function mostrarCodigoEnSala(s) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "edit-dialog taller-sala";
+    const url = `${URL_TALLER}?c=${encodeURIComponent(s.codigo)}`;
+    dlg.innerHTML = `
+      <div class="taller-sala-in">
+        <p class="taller-sala-k">${escapeHtml(s.taller)}${s.sala ? " · " + escapeHtml(s.sala) : ""}</p>
+        <div class="taller-sala-cod">${escapeHtml(s.codigo)}</div>
+        <div class="taller-sala-qr">${qrSvg(url, 8)}</div>
+        <p>Escaneá el QR o entrá a <b>examenes-emi.vercel.app/taller.html</b> y poné tu DNI.</p>
+        <p class="taller-sala-v">El código vence hoy a las 23:59.</p>
+        <button type="button" class="btn-ghost" data-close>Cerrar</button>
+      </div>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener("close", () => dlg.remove());
+    dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+    dlg.showModal();
+  }
+
+  async function mostrarAsistentes(s) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "edit-dialog";
+    dlg.innerHTML = `<div class="exam-form"><p class="empty-table">Cargando asistentes…</p></div>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener("close", () => dlg.remove());
+    dlg.showModal();
+    let filas = [];
+    try { filas = await ExamStore.tallerAsistentes(s.id); } catch (e) { filas = null; }
+    dlg.innerHTML = `
+      <div class="exam-form">
+        <h3>${escapeHtml(s.taller)} <small class="plan-sub">${escapeHtml(fechaCorta(s.fecha))} · código ${escapeHtml(s.codigo)}</small></h3>
+        ${filas === null ? `<p class="empty-table">No se pudo cargar.</p>` : !filas.length ? `<p class="empty-table">Todavía no se registró nadie.</p>` : `
+        <div class="table-scroll"><table class="exam-table">
+          <thead><tr><th>Apellido y nombre</th><th>DNI</th><th>Local</th><th>Hora</th></tr></thead>
+          <tbody>${filas.map((a) => `<tr><td>${escapeHtml(a.apellido || "")}, ${escapeHtml(a.nombre || "")}</td><td>${escapeHtml(a.dni)}</td><td>${escapeHtml(a.local || "—")}</td><td>${escapeHtml(new Date(a.hora).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }))}</td></tr>`).join("")}</tbody>
+        </table></div>`}
+        <div class="exam-form-actions"><button type="button" class="btn-ghost" data-close>Cerrar</button></div>
+      </div>`;
+    dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+  }
+
+  function renderPlanCarrera() {
+    navCrumbEl.innerHTML = crumbs([{ label: "Campus" }, { hash: "#/", label: "Ascensos" }, { label: "Plan de carrera" }]);
+    brandPillEl.innerHTML = "";
+    clearTimeout(planUI.refresco);
+    const marcaNombre = (id) => (getBrand(id) || {}).name || id;
+    const marcaOpts = (sel) => PLAN_MARCAS.map((id) => `<option value="${id}"${id === sel ? " selected" : ""}>${escapeHtml(marcaNombre(id))}</option>`).join("");
+
+    const header = `
+      <div class="org-header">
+        <div>
+          <h2>Plan de carrera</h2>
+          <p class="panel-sub">Abrí un taller para que cada persona registre su asistencia con su DNI y el código del día. Con el nivel completo aparece en <b>Listos para citar</b>; el examen se rinde citado a sala. El plan de cada persona se ve tocándola en <b>Personal del local</b>.</p>
+        </div>
+      </div>`;
+
+    if (!planUI.sesiones && !ExamStore.tieneClave() && !planUI.pedida) {
+      appEl.innerHTML = header + `<section class="panel-card"><button class="btn-primary" id="verPlan" style="--brand-color:#4a52b8">${icon("lock", { size: 13 })} Ver talleres y listos para citar (pide la clave de Capacitación)</button></section>`;
+      document.getElementById("verPlan").addEventListener("click", () => { planUI.pedida = true; renderPlanCarrera(); cargarPlanCarrera(); });
+      return;
+    }
+    if (!planUI.sesiones) {
+      appEl.innerHTML = header + `<section class="panel-card"><p class="empty-table">${planUI.error ? escapeHtml(`No se pudo cargar: ${planUI.error}.`) + ` <button class="btn-ghost" id="reintentarPlan">Reintentar</button>` : "Cargando…"}</p></section>`;
+      const r = document.getElementById("reintentarPlan");
+      if (r) r.addEventListener("click", () => { planUI.error = null; renderPlanCarrera(); cargarPlanCarrera(); });
+      if (!planUI.error) cargarPlanCarrera();
+      return;
+    }
+
+    const porNivel = [1, 2, 3, 4].map((n) => {
+      const ts = (planUI.talleres || []).filter((t) => t.nivel === n);
+      return ts.length ? `<optgroup label="Nivel ${n} · ${escapeHtml(PLAN_NIVELES[n - 1])}">${ts.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.nombre)}</option>`).join("")}</optgroup>` : "";
+    }).join("");
+    const vigentes = planUI.sesiones.filter((s) => s.vigente);
+    const tarjetas = vigentes.map((s) => `
+      <div class="taller-card">
+        <div class="taller-card-qr">${qrSvg(`${URL_TALLER}?c=${encodeURIComponent(s.codigo)}`, 3)}</div>
+        <div class="taller-card-info">
+          <span class="taller-card-k">${escapeHtml(marcaNombre(s.marca))}${s.sala ? " · " + escapeHtml(s.sala) : ""}</span>
+          <b>${escapeHtml(s.taller)}</b>
+          <div class="taller-card-cod">${escapeHtml(s.codigo)}</div>
+          <span>${s.asistentes} ${s.asistentes === 1 ? "registrado" : "registrados"} · vence hoy 23:59</span>
+          <div class="taller-card-acc">
+            <button class="btn-primary taller-sala-btn" data-id="${s.id}" style="--brand-color:#263449">Mostrar en la sala</button>
+            <button class="btn-ghost taller-ver" data-id="${s.id}">Ver asistentes</button>
+            <button class="btn-ghost taller-cerrar" data-id="${s.id}">Cerrar taller</button>
+          </div>
+        </div>
+      </div>`).join("");
+
+    const historial = planUI.sesiones.length ? planUI.sesiones.map((s) => `
+      <tr>
+        <td>${escapeHtml(fechaCorta(s.fecha))}</td>
+        <td>${escapeHtml(marcaNombre(s.marca))}</td>
+        <td>${escapeHtml(s.taller)}</td>
+        <td>${escapeHtml(s.sala || "—")}</td>
+        <td><b>${escapeHtml(s.codigo)}</b></td>
+        <td>${s.asistentes}</td>
+        <td><span class="resultado-badge ${s.vigente ? "resultado-aprobado" : "resultado-no-asistio"}">${s.vigente ? "Abierto" : s.cerrada ? "Cerrado" : "Vencido"}</span></td>
+        <td class="col-actions"><button class="btn-ghost taller-ver" data-id="${s.id}">Asistentes</button></td>
+      </tr>`).join("") : `<tr><td colspan="8" class="empty-table">Todavía no se abrió ningún taller.</td></tr>`;
+
+    const listos = planUI.listos || [];
+    const filasListos = listos.length ? listos.map((p) => `
+      <tr>
+        <td>${escapeHtml(p.apellido || "")}, ${escapeHtml(p.nombre || "")}</td>
+        <td>${escapeHtml(p.dni)}</td>
+        <td>${escapeHtml(p.local || "—")}</td>
+        <td>${escapeHtml(NIVELES_ONLINE[p.examen] || p.examen)}</td>
+        <td class="col-actions"><button class="btn-primary plan-citar" data-dni="${escapeHtml(p.dni)}" data-nivel="${escapeHtml(p.examen)}" style="--brand-color:#263449">Citar hoy</button></td>
+      </tr>`).join("") : `<tr><td colspan="5" class="empty-table">Nadie completó su nivel por ahora.</td></tr>`;
+
+    appEl.innerHTML = header + `
+      <section class="panel-card">
+        <h3>Abrir taller</h3>
+        <form id="tallerForm" class="exam-form cita-form">
+          <div class="exam-form-grid">
+            <label>Marca<select name="marca" required>${marcaOpts(planUI.listosMarca)}</select></label>
+            <label>Taller<select name="taller" required>${porNivel}</select></label>
+            <label>Sala<input type="text" name="sala" maxlength="60" placeholder="Ej: Sala Merlo"></label>
+          </div>
+          <div class="exam-form-actions"><button type="submit" class="btn-primary" style="--brand-color:#263449">Abrir y generar código</button></div>
+        </form>
+        ${tarjetas ? `<div class="taller-cards">${tarjetas}</div>` : `<p class="exam-form-hint">No hay talleres abiertos hoy.</p>`}
+      </section>
+
+      <section class="panel-card">
+        <div class="plan-listos-h">
+          <h3>Listos para citar</h3>
+          <label class="plan-listos-m">Marca <select id="listosMarca">${marcaOpts(planUI.listosMarca)}</select></label>
+        </div>
+        <p class="exam-form-hint">Completaron todo su nivel (manual, talleres y evaluaciones). Al citarlos hoy pueden rendir el examen en la sala.</p>
+        <div class="table-scroll"><table class="exam-table">
+          <thead><tr><th>Apellido y nombre</th><th>DNI</th><th>Local</th><th>Examen</th><th></th></tr></thead>
+          <tbody>${filasListos}</tbody>
+        </table></div>
+      </section>
+
+      <section class="panel-card">
+        <h3>Talleres de los últimos 14 días</h3>
+        <div class="table-scroll"><table class="exam-table">
+          <thead><tr><th>Fecha</th><th>Marca</th><th>Taller</th><th>Sala</th><th>Código</th><th>Registrados</th><th>Estado</th><th></th></tr></thead>
+          <tbody>${historial}</tbody>
+        </table></div>
+      </section>`;
+
+    const sesion = (id) => planUI.sesiones.find((s) => String(s.id) === String(id));
+    document.getElementById("tallerForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = ev.target;
+      const btn = f.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Abriendo…";
+      try {
+        const s = await ExamStore.tallerAbrir(f.elements.marca.value, f.elements.taller.value, f.elements.sala.value.trim());
+        planUI.sesiones = [Object.assign({ vigente: true }, s)].concat(planUI.sesiones.filter((x) => x.id !== s.id));
+        renderPlanCarrera();
+        mostrarCodigoEnSala(s);
+      } catch (err) {
+        alert(`No se pudo abrir el taller: ${err.message}.`);
+        btn.disabled = false;
+        btn.textContent = "Abrir y generar código";
+      }
+    });
+    appEl.querySelectorAll(".taller-sala-btn").forEach((b) => b.addEventListener("click", () => mostrarCodigoEnSala(sesion(b.dataset.id))));
+    appEl.querySelectorAll(".taller-ver").forEach((b) => b.addEventListener("click", () => mostrarAsistentes(sesion(b.dataset.id))));
+    appEl.querySelectorAll(".taller-cerrar").forEach((b) => b.addEventListener("click", async () => {
+      if (!confirm("¿Cerrar el taller? El código deja de funcionar.")) return;
+      try { await ExamStore.tallerCerrar(Number(b.dataset.id)); } catch (err) { alert(`No se pudo cerrar: ${err.message}.`); }
+      cargarPlanCarrera();
+    }));
+    document.getElementById("listosMarca").addEventListener("change", (ev) => {
+      planUI.listosMarca = ev.target.value;
+      planUI.listos = null;
+      cargarPlanCarrera();
+    });
+    appEl.querySelectorAll(".plan-citar").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      b.textContent = "Citando…";
+      try {
+        const r = await ExamStore.citar(planUI.listosMarca, isoDia(0), [{ dni: b.dataset.dni, nivel: b.dataset.nivel }]);
+        if (r && r.rechazados && r.rechazados.length) alert("No se pudo citar: revisá el DNI en Citaciones.");
+        citas.filas = null;
+      } catch (err) {
+        alert(`No se pudo citar: ${err.message}.`);
+      }
+      cargarPlanCarrera();
+    }));
+    // Mientras la pantalla está abierta, actualiza los registrados cada 20 segundos.
+    planUI.refresco = setTimeout(() => { if (window.location.hash === "#/plan-carrera") cargarPlanCarrera(); }, 20000);
   }
 
   // ---------- Acciones por examen (corregir / borrar) ----------
@@ -1047,6 +1389,7 @@
       `<a class="auth-link${actual === "#/citaciones" ? " active" : ""}" href="#/citaciones">Citaciones</a>` +
       `<a class="auth-link${actual === "#/habilitaciones" ? " active" : ""}" href="#/habilitaciones">Habilitaciones</a>` +
       `<a class="auth-link${actual === "#/examen-online" ? " active" : ""}" href="#/examen-online">Examen online</a>` +
+      `<a class="auth-link${actual === "#/plan-carrera" ? " active" : ""}" href="#/plan-carrera">Plan de carrera</a>` +
       `<span class="user-chip" title="Capacitación">CA</span>`;
   }
 
@@ -1821,6 +2164,7 @@
     const onlineMatch = hash === "#/examen-online";
     const citasMatch = hash === "#/citaciones";
     const habsMatch = hash === "#/habilitaciones";
+    const planMatch = hash === "#/plan-carrera";
     const regionalMatch = hash.match(/^#\/organigrama\/([^/]+)\/([^/]+)$/);
     const brandMatch = hash.match(/^#\/organigrama\/([^/]+)$/);
 
@@ -1831,6 +2175,8 @@
       renderCitaciones();
     } else if (habsMatch) {
       renderHabilitaciones();
+    } else if (planMatch) {
+      renderPlanCarrera();
     } else if (localMatch) {
       renderLocal(localMatch[1], localMatch[2], localMatch[3], localMatch[4]);
     } else if (moverMatch) {

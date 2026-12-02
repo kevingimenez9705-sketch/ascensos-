@@ -426,8 +426,67 @@ const ExamStore = (function () {
     return (await res.json()) || [];
   }
 
+  // ---------- Plan de carrera (Supabase) ----------
+  // Nivel de cada persona del local con su avance: [{ dni, nivel, aprobado_hasta, hechos, total, completo, citado, referente }]
+  async function planLocal(marca, local) {
+    const res = await rpcConClave("plan_local", { p_marca: marca, p_local: local });
+    return (await res.json()) || [];
+  }
+
+  // Plan completo de una persona: { nivel, examen, sigue_plan, completo, faltan, items: [...], nombre, apellido, local }
+  async function planPersona(marca, dni) {
+    const res = await rpcConClave("plan_persona", { p_marca: marca, p_dni: dni });
+    return res.json();
+  }
+
+  // Capacitación tilda o destilda un ítem (talleres, evaluaciones, sanciones, caja).
+  async function planMarcar(marca, dni, item, ok) {
+    const res = await rpcConClave("plan_marcar", { p_marca: marca, p_dni: dni, p_item: item, p_ok: !!ok });
+    return res.json();
+  }
+
+  // Quienes completaron su nivel y esperan que los citen a sala.
+  async function planListos(marca) {
+    const res = await rpcConClave("plan_listos", { p_marca: marca });
+    return (await res.json()) || [];
+  }
+
+  async function planTalleres() {
+    const res = await rpcOnline("plan_talleres", {});
+    return (await res.json()) || [];
+  }
+
+  // Sesiones de taller con código del día (la persona se registra con DNI + código).
+  async function tallerAbrir(marca, item, sala) {
+    const res = await rpcConClave("taller_abrir", { p_marca: marca, p_item: item, p_sala: sala || null });
+    return res.json();
+  }
+
+  async function tallerSesiones() {
+    const res = await rpcConClave("taller_sesiones_recientes", {});
+    return (await res.json()) || [];
+  }
+
+  async function tallerAsistentes(id) {
+    const res = await rpcConClave("taller_asistentes", { p_id: id });
+    return (await res.json()) || [];
+  }
+
+  async function tallerCerrar(id) {
+    await rpcConClave("taller_cerrar", { p_id: id });
+  }
+
   return {
     ensureLoaded,
+    planLocal,
+    planPersona,
+    planMarcar,
+    planListos,
+    planTalleres,
+    tallerAbrir,
+    tallerSesiones,
+    tallerAsistentes,
+    tallerCerrar,
     update,
     all,
     bancoPreguntas,
