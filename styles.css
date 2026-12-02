@@ -1545,3 +1545,57 @@ body.intro-active main#app { padding-top: 28px; }
   color: #92400e;
   white-space: nowrap;
 }
+
+/* ---------- Plan de carrera ---------- */
+.plan-celda { display: flex; flex-direction: column; gap: 4px; min-width: 150px; font-size: 13px; }
+.plan-bar { display: block; height: 6px; border-radius: 6px; background: #eceef3; overflow: hidden; width: 120px; }
+.plan-bar i { display: block; height: 100%; background: #1a7f3c; }
+.plan-celda .resultado-badge { align-self: flex-start; }
+tr.row-plan { cursor: pointer; }
+tr.row-plan:hover td { background: #f6f7fb; }
+.plan-dialog { width: min(1040px, 96vw); }
+.plan-sub { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.plan-estado { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.plan-estado.ok { background: #e3f7e8; color: #1a7f3c; }
+.plan-estado.no { background: #fff2d9; color: #8a5a00; }
+.plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.plan-col { border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.plan-col > b { font-size: 14px; margin-bottom: 2px; }
+.plan-col.cur { border-color: #263449; box-shadow: 0 0 0 2px rgba(38, 52, 73, 0.15); }
+.plan-pin { width: 30px; height: 34px; display: grid; place-items: center; color: #fff; font-weight: 800; background: #8b8fc0;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.plan-col.done .plan-pin { background: #1a7f3c; }
+.plan-col.cur .plan-pin { background: #263449; }
+.plan-it { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.3; padding: 6px 8px; border-radius: 10px; background: #f6f7fb; }
+.plan-it input { margin-top: 2px; flex: none; }
+.plan-it small { display: block; font-size: 11.5px; color: var(--ink-soft); }
+.plan-it.ok { background: #e3f7e8; }
+.plan-it.editable { cursor: pointer; }
+.plan-it.editable:hover { outline: 1px solid #263449; }
+.taller-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 14px; }
+.taller-card { display: flex; gap: 14px; border: 1px solid var(--card-border); border-radius: 16px; padding: 14px; align-items: center; }
+.taller-card-qr { width: 110px; flex: none; background: #fff; }
+.taller-card-qr svg { width: 100%; height: auto; display: block; }
+.taller-card-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 13px; }
+.taller-card-info b { font-size: 15px; }
+.taller-card-k { color: var(--ink-soft); font-weight: 600; }
+.taller-card-cod { font: 800 30px/1.1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; }
+.taller-card-acc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.taller-card-acc button { padding: 6px 12px; font-size: 13px; }
+.taller-sala { width: min(640px, 96vw); text-align: center; }
+.taller-sala-in { padding: 10px 6px; }
+.taller-sala-k { font-size: 18px; font-weight: 700; margin: 0; }
+.taller-sala-cod { font: 800 clamp(56px, 12vw, 96px)/1 ui-monospace, Consolas, monospace; letter-spacing: 0.15em; margin: 12px 0; }
+.taller-sala-qr { width: min(300px, 70vw); margin: 0 auto 12px; background: #fff; }
+.taller-sala-qr svg { width: 100%; height: auto; display: block; }
+.taller-sala-v { color: var(--ink-soft); font-size: 14px; }
+.plan-listos-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.plan-listos-h h3 { margin: 0; }
+.plan-listos-m { font-size: 14px; display: flex; gap: 8px; align-items: center; }
+@media (max-width: 900px) {
+  .plan-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .plan-grid { grid-template-columns: 1fr; }
+  .taller-card { flex-direction: column; align-items: flex-start; }
+}
