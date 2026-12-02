@@ -140,17 +140,26 @@ const ExamStore = (function () {
   // vez y queda guardada en este navegador. La clave real vive solo en
   // Supabase (tabla capacitacion_clave), nunca en el código.
   const CLAVE_KEY = "campusAscensos.clave.v1";
+  let claveMemoria = null; // por si el navegador no deja guardar en localStorage
   function claveGuardada() {
-    try { return localStorage.getItem(CLAVE_KEY); } catch (e) { return null; }
+    try { return localStorage.getItem(CLAVE_KEY) || claveMemoria; } catch (e) { return claveMemoria; }
+  }
+
+  // Guarda la clave escrita en un campo de la página (sin ventana emergente).
+  function guardarClave(clave) {
+    claveMemoria = String(clave || "").trim() || null;
+    try {
+      if (claveMemoria) localStorage.setItem(CLAVE_KEY, claveMemoria);
+      else localStorage.removeItem(CLAVE_KEY);
+    } catch (e) { /* sin almacenamiento: queda en memoria */ }
   }
 
   function claveCapacitacion(incorrecta) {
-    let clave = null;
-    try { clave = localStorage.getItem(CLAVE_KEY); } catch (e) { /* sin almacenamiento */ }
+    let clave = claveGuardada();
     if (!clave || incorrecta) {
       clave = prompt(incorrecta ? "Clave incorrecta. Ingresá la clave de Capacitación:" : "Clave de Capacitación:");
       if (!clave) throw new Error("se canceló");
-      try { localStorage.setItem(CLAVE_KEY, clave); } catch (e) { /* sin almacenamiento */ }
+      guardarClave(clave);
     }
     return clave;
   }
@@ -173,7 +182,13 @@ const ExamStore = (function () {
   }
 
   // Corrige o borra con clave; si la guardada es incorrecta, la vuelve a pedir una vez.
-  async function rpcConClave(fn, params) {
+  // Con sinVentana no abre la ventanita: si falta o es incorrecta, la página la pide en un campo.
+  async function rpcConClave(fn, params, sinVentana) {
+    if (sinVentana) {
+      const clave = claveGuardada();
+      if (!clave) throw new Error("falta la clave");
+      return rpcOnline(fn, Object.assign({ p_clave: clave }, params));
+    }
     try {
       return await rpcOnline(fn, Object.assign({ p_clave: claveCapacitacion(false) }, params));
     } catch (err) {
@@ -447,7 +462,7 @@ const ExamStore = (function () {
 
   // Quienes completaron su nivel y esperan que los citen a sala.
   async function planListos(marca) {
-    const res = await rpcConClave("plan_listos", { p_marca: marca });
+    const res = await rpcConClave("plan_listos", { p_marca: marca }, true);
     return (await res.json()) || [];
   }
 
@@ -458,22 +473,22 @@ const ExamStore = (function () {
 
   // Sesiones de taller con código del día (la persona se registra con DNI + código).
   async function tallerAbrir(marca, item, sala) {
-    const res = await rpcConClave("taller_abrir", { p_marca: marca, p_item: item, p_sala: sala || null });
+    const res = await rpcConClave("taller_abrir", { p_marca: marca, p_item: item, p_sala: sala || null }, true);
     return res.json();
   }
 
   async function tallerSesiones() {
-    const res = await rpcConClave("taller_sesiones_recientes", {});
+    const res = await rpcConClave("taller_sesiones_recientes", {}, true);
     return (await res.json()) || [];
   }
 
   async function tallerAsistentes(id) {
-    const res = await rpcConClave("taller_asistentes", { p_id: id });
+    const res = await rpcConClave("taller_asistentes", { p_id: id }, true);
     return (await res.json()) || [];
   }
 
   async function tallerCerrar(id) {
-    await rpcConClave("taller_cerrar", { p_id: id });
+    await rpcConClave("taller_cerrar", { p_id: id }, true);
   }
 
   return {
@@ -491,6 +506,7 @@ const ExamStore = (function () {
     all,
     bancoPreguntas,
     tieneClave,
+    guardarClave,
     citaciones,
     citar,
     borrarCitacion,

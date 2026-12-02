@@ -868,12 +868,9 @@
   function pintarPersonal(brand, localName) {
     const cont = document.getElementById("personalLocal");
     if (!cont) return;
-    if (!ExamStore.tieneClave() && !pintarPersonal.pedida) {
-      cont.innerHTML = `<button class="btn-primary" id="verPersonal" style="--brand-color:${brand.color}">${icon("lock", { size: 13 })} Ver personal (pide la clave de Capacitación)</button>`;
-      document.getElementById("verPersonal").addEventListener("click", () => {
-        pintarPersonal.pedida = true;
-        pintarPersonal(brand, localName);
-      });
+    if (!ExamStore.tieneClave()) {
+      cont.innerHTML = claveFormHtml("Para ver el personal del local y su plan de carrera, escribí la clave de Capacitación (queda guardada en este navegador).");
+      wireClaveForm(() => pintarPersonal(brand, localName));
       return;
     }
     cont.innerHTML = `<p class="empty-table">Cargando personal…</p>`;
@@ -925,7 +922,14 @@
       cont.querySelectorAll("tr.row-plan").forEach((tr) => tr.addEventListener("click", () =>
         openPlanDialog(brand, tr.dataset.dni, () => pintarPersonal(brand, localName))));
     }).catch((e) => {
-      if (document.body.contains(cont)) cont.innerHTML = `<p class="empty-table">No se pudo cargar el personal: ${escapeHtml(e.message)}.</p>`;
+      if (!document.body.contains(cont)) return;
+      if (/clave incorrecta|se cancel/i.test(e.message)) {
+        ExamStore.guardarClave("");
+        cont.innerHTML = claveFormHtml("La clave no es correcta. Escribila de nuevo.");
+        wireClaveForm(() => pintarPersonal(brand, localName));
+        return;
+      }
+      cont.innerHTML = `<p class="empty-table">No se pudo cargar el personal: ${escapeHtml(e.message)}.</p>`;
     });
   }
 
@@ -1056,6 +1060,8 @@
   }
 
   async function cargarPlanCarrera() {
+    if (planUI.cargando) return;
+    planUI.cargando = true;
     try {
       const [talleres, sesiones, listos] = await Promise.all([
         planUI.talleres ? Promise.resolve(planUI.talleres) : ExamStore.planTalleres(),
@@ -1066,7 +1072,30 @@
     } catch (e) {
       planUI.error = e.message;
     }
+    planUI.cargando = false;
     if (window.location.hash === "#/plan-carrera") renderPlanCarrera();
+  }
+
+  // Campo para la clave de Capacitación dentro de la página (algunos navegadores bloquean la ventanita).
+  function claveFormHtml(mensaje) {
+    return `<section class="panel-card">
+      <form id="claveForm" class="exam-form cita-form clave-form">
+        <p class="exam-form-hint">${escapeHtml(mensaje)}</p>
+        <div class="clave-fila">
+          <label>Clave de Capacitación<input type="password" name="clave" autocomplete="current-password" required></label>
+          <button type="submit" class="btn-primary" style="--brand-color:#263449">Entrar</button>
+        </div>
+      </form></section>`;
+  }
+  function wireClaveForm(alEntrar) {
+    const f = document.getElementById("claveForm");
+    if (!f) return;
+    f.elements.clave.focus();
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      ExamStore.guardarClave(f.elements.clave.value);
+      alEntrar();
+    });
   }
 
   function mostrarCodigoEnSala(s) {
@@ -1125,9 +1154,13 @@
         </div>
       </div>`;
 
-    if (!planUI.sesiones && !ExamStore.tieneClave() && !planUI.pedida) {
-      appEl.innerHTML = header + `<section class="panel-card"><button class="btn-primary" id="verPlan" style="--brand-color:#4a52b8">${icon("lock", { size: 13 })} Ver talleres y listos para citar (pide la clave de Capacitación)</button></section>`;
-      document.getElementById("verPlan").addEventListener("click", () => { planUI.pedida = true; renderPlanCarrera(); cargarPlanCarrera(); });
+    const errorClave = /falta la clave|clave incorrecta|se cancel/i.test(planUI.error || "");
+    if (errorClave) ExamStore.guardarClave("");
+    if (!planUI.sesiones && (!ExamStore.tieneClave() || errorClave)) {
+      appEl.innerHTML = header + claveFormHtml(/incorrecta/i.test(planUI.error || "")
+        ? "La clave no es correcta. Escribila de nuevo."
+        : "Para ver los talleres y los listos para citar, escribí la clave de Capacitación (queda guardada en este navegador).");
+      wireClaveForm(() => { planUI.error = null; renderPlanCarrera(); });
       return;
     }
     if (!planUI.sesiones) {

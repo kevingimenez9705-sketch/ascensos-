@@ -1599,3 +1599,5 @@ tr.row-plan:hover td { background: #f6f7fb; }
   .plan-grid { grid-template-columns: 1fr; }
   .taller-card { flex-direction: column; align-items: flex-start; }
 }
+.clave-fila { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.clave-fila label { flex: 1; min-width: 220px; }
