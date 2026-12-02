@@ -112,7 +112,9 @@
     // parts: [{hash, label} | {label}], el último va sin link.
     return parts
       .map((p, i) => {
-        const text = p.hash ? crumbLink(p.hash, p.label) : escapeHtml(p.label);
+        const text = p.hash ? crumbLink(p.hash, p.label)
+          : i === 0 ? crumbLink("#/inicio", p.label) // "Campus" vuelve a la pantalla de inicio
+          : escapeHtml(p.label);
         if (i === 0) return `<b>${icon("cap", { size: 18 })} ${text}</b>`;
         return i === parts.length - 1 ? `<span class="crumb-active">${text}</span>` : text;
       })
@@ -1419,6 +1421,7 @@
   function renderAuthBar() {
     const actual = window.location.hash;
     authBarEl.innerHTML =
+      `<a class="auth-link" href="#/inicio">${icon("arrowLeft", { size: 12 })} Inicio</a>` +
       `<a class="auth-link${actual === "#/citaciones" ? " active" : ""}" href="#/citaciones">Citaciones</a>` +
       `<a class="auth-link${actual === "#/habilitaciones" ? " active" : ""}" href="#/habilitaciones">Habilitaciones</a>` +
       `<a class="auth-link${actual === "#/examen-online" ? " active" : ""}" href="#/examen-online">Examen online</a>` +
@@ -2198,9 +2201,17 @@
     const citasMatch = hash === "#/citaciones";
     const habsMatch = hash === "#/habilitaciones";
     const planMatch = hash === "#/plan-carrera";
+    const inicioMatch = hash === "#/inicio";
     const regionalMatch = hash.match(/^#\/organigrama\/([^/]+)\/([^/]+)$/);
     const brandMatch = hash.match(/^#\/organigrama\/([^/]+)$/);
 
+    if (inicioMatch) {
+      renderIntro(enterApp);
+      authBarEl.innerHTML = "";
+      window.scrollTo(0, 0);
+      return;
+    }
+    document.body.classList.remove("intro-active");
     renderAuthBar();
     if (onlineMatch) {
       renderOnlinePanel();
@@ -2282,6 +2293,8 @@
     }
     await ExamStore.ensureLoaded();
     updateSyncPill();
+    // Desde la pantalla de inicio, "Panel de Exámenes" entra al listado de marcas.
+    if (window.location.hash === "#/inicio") { window.location.hash = "#/"; return; }
     route();
   }
 
