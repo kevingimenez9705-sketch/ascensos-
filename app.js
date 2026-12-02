@@ -1925,17 +1925,19 @@
         <h3>Habilitar</h3>
         <form id="habForm" class="exam-form cita-form">
           <div class="exam-form-grid">
-            <label>Marca<select name="marca" required>${marcaOpts(habs.marca || ASCENSOS_DATA.brands[0].id)}</select></label>
+            <label>Marca<select name="marca" required>${marcaOpts(habs.formMarca || habs.marca || ASCENSOS_DATA.brands[0].id)}</select></label>
             <label>DNI<input type="text" name="dni" inputmode="numeric" maxlength="8" pattern="\\d{7,8}" required></label>
             <label>Nivel a habilitar<select name="nivel" required>${nivelOpts}</select></label>
             <label>Nombre<input type="text" name="nombre" required></label>
             <label>Apellido<input type="text" name="apellido" required></label>
+            <label>Local <small>(si todavía no está registrado)</small><select name="local"><option value="">—</option>${localesDeMarca(habs.formMarca || habs.marca || ASCENSOS_DATA.brands[0].id).map((l) => `<option>${escapeHtml(l)}</option>`).join("")}</select></label>
             <label>Motivo<input type="text" name="motivo" placeholder="Ej: rindió Entrenador y Encargado en papel"></label>
           </div>
+          <p class="exam-form-hint">Podés habilitar a cualquier persona. Si el DNI todavía no está registrado, se lo da de alta con el nombre, apellido y local que pongas.</p>
           <details class="cita-pegar">
             <summary>Habilitar varios a la vez (pegar desde Excel)</summary>
-            <textarea name="lista" rows="5" placeholder="Una persona por fila: DNI · Nivel · Nombre · Apellido&#10;30111222	Gerente	Ana	Pérez"></textarea>
-            <p class="exam-form-hint">Si pegás una lista, se usan la marca y el motivo de arriba y se ignoran los demás campos.</p>
+            <textarea name="lista" rows="5" placeholder="Una persona por fila: DNI · Nivel · Nombre · Apellido · Local&#10;30111222	Gerente	Ana	Pérez	Moron 1"></textarea>
+            <p class="exam-form-hint">Si pegás una lista, se usan la marca y el motivo de arriba y se ignoran los demás campos. El local solo hace falta para quien todavía no está registrado.</p>
           </details>
           <div class="exam-form-actions">
             <span class="cita-msg" id="habMsg"></span>
@@ -1959,6 +1961,11 @@
     `;
 
     const form = document.getElementById("habForm");
+    // El local se elige de la lista de la marca elegida.
+    form.elements.marca.addEventListener("change", () => {
+      form.elements.local.innerHTML = `<option value="">—</option>` +
+        localesDeMarca(form.elements.marca.value).map((l) => `<option>${escapeHtml(l)}</option>`).join("");
+    });
     // Con una lista pegada, los campos de una sola persona dejan de ser obligatorios.
     const lista = form.elements.lista;
     lista.addEventListener("input", () => {
@@ -1970,10 +1977,11 @@
       ev.preventDefault();
       const msg = document.getElementById("habMsg");
       const d = new FormData(form);
+      habs.formMarca = d.get("marca"); // al volver a pintar, el formulario sigue en la misma marca
       const motivo = d.get("motivo");
       const personas = lista.value.trim()
-        ? leerPegado(lista.value).map(({ dni, nivel, nombre, apellido }) => ({ dni, nivel, nombre, apellido, motivo }))
-        : [{ dni: d.get("dni"), nivel: d.get("nivel"), nombre: d.get("nombre"), apellido: d.get("apellido"), motivo }];
+        ? leerPegado(lista.value).map(({ dni, nivel, nombre, apellido, local }) => ({ dni, nivel, nombre, apellido, local, motivo }))
+        : [{ dni: d.get("dni"), nivel: d.get("nivel"), nombre: d.get("nombre"), apellido: d.get("apellido"), local: d.get("local"), motivo }];
       if (!personas.length) { msg.textContent = "No se encontró ninguna fila con DNI."; return; }
       const btn = form.querySelector("[type=submit]");
       btn.disabled = true;
@@ -1983,7 +1991,8 @@
         const rech = r.rechazados || [];
         await cargarHabilitaciones();
         const m = document.getElementById("habMsg");
-        if (m) m.textContent = `${r.cargados} habilitado(s).` + (rech.length ? ` Rechazados (DNI o nivel inválido, o DNI sin registrar en el manual): ${rech.map((p) => p.dni || "?").join(", ")}.` : "");
+        if (m) m.textContent = `${r.cargados} habilitado(s)` + (r.altas ? `, ${r.altas} dado(s) de alta` : "") + "." +
+          (rech.length ? ` No se pudo: ${rech.map((p) => `${p.dni || "?"} (${p.motivo_rechazo || "datos inválidos"})`).join("; ")}.` : "");
       } catch (e) {
         msg.textContent = `No se pudo habilitar: ${e.message}.`;
         btn.disabled = false;
