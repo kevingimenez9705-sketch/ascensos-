@@ -945,6 +945,7 @@
   const PLAN_FUENTE = {
     puesto: "Aprobado por puesto", examen: "Examen online", manual: "Del manual",
     cronograma: "Cronograma del entrenador", taller: "Taller con código", capacitacion: "Capacitación",
+    habilitado: "Habilitado por Capacitación",
   };
   const PLAN_PENDIENTE = {
     manual: "Se completa al leer las fichas y tildar las actividades del manual",
@@ -964,6 +965,8 @@
     let txt = `Faltan ${p.total - p.hechos}`;
     if (p.referente) { cls = "resultado-aprobado"; txt = "★ Referente Zonal"; }
     else if (p.aprobado_hasta >= p.nivel) { cls = "resultado-no-asistio"; txt = "Aprobado por puesto"; }
+    else if (p.habilitado && p.citado) { cls = "resultado-aprobado"; txt = "Habilitado · citado hoy"; }
+    else if (p.habilitado) { cls = "resultado-aprobado"; txt = "Habilitado · listo para citar"; }
     else if (p.completo && p.citado) { cls = "resultado-aprobado"; txt = "Citado hoy"; }
     else if (p.completo && p.nivel < 4) { cls = "resultado-aprobado"; txt = "Listo para citar"; }
     else if (p.completo) { cls = "resultado-aprobado"; txt = "Completo"; }
@@ -977,6 +980,9 @@
     const ex = plan.examen ? NIVELES_ONLINE[plan.examen] : null;
     if (plan.referente_zonal) return "★ Nivel 4 completo: referente para subir a Gerente Zonal.";
     if (!plan.sigue_plan) return `Nivel ${plan.nivel} aprobado por su puesto.` + (ex ? ` Rinde el examen de ${ex} como hasta ahora.` : "");
+    if (plan.habilitado && ex) return plan.citado_hoy
+      ? `Habilitado por Capacitación y citado hoy: ya puede rendir el examen de ${ex}.`
+      : `Habilitado por Capacitación para el examen de ${ex}: listo para citar a sala.`;
     if (plan.completo && ex) return plan.citado_hoy
       ? `Nivel completo y citado hoy: ya puede rendir el examen de ${ex}.`
       : `Nivel completo: listo para citar a sala para el examen de ${ex}.`;
@@ -1014,9 +1020,31 @@
           <p class="plan-estado ${plan.completo || !plan.sigue_plan ? "ok" : "no"}">${escapeHtml(planEstadoTexto(plan))}</p>
           <div class="plan-grid">${[1, 2, 3, 4].map(col).join("")}</div>
           <p class="exam-form-hint">Los ítems grises se completan solos (manual, cronograma y examen). Talleres, evaluaciones, sanciones y caja los tilda Capacitación; los talleres también se registran con el código del día.</p>
-          <div class="exam-form-actions"><button type="button" class="btn-ghost" data-close>Cerrar</button></div>
+          <div class="exam-form-actions">
+            ${plan.sigue_plan && plan.examen
+              ? plan.habilitado
+                ? `<button type="button" class="btn-ghost" data-habilitar="0">Quitar habilitación</button>`
+                : `<button type="button" class="btn-primary" data-habilitar="1" style="--brand-color:#263449">Habilitar para el examen de ${escapeHtml(NIVELES_ONLINE[plan.examen])} sin completar el nivel</button>`
+              : ""}
+            <button type="button" class="btn-ghost" data-close>Cerrar</button>
+          </div>
         </div>`;
       dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      const hab = dlg.querySelector("[data-habilitar]");
+      if (hab) hab.addEventListener("click", async () => {
+        const ok = hab.dataset.habilitar === "1";
+        if (!confirm(ok
+          ? "¿Habilitar a esta persona para el examen aunque no haya completado su nivel? Va a aparecer en Listos para citar."
+          : "¿Quitar la habilitación? Va a tener que completar su nivel para rendir.")) return;
+        hab.disabled = true;
+        try {
+          plan = await ExamStore.planHabilitar(brand.id, dni, ok);
+          cambio = true;
+        } catch (err) {
+          alert(`No se pudo guardar: ${err.message}.`);
+        }
+        pintar();
+      });
       dlg.querySelectorAll("input[data-item]:not([disabled])").forEach((cb) => {
         cb.addEventListener("change", async () => {
           dlg.querySelectorAll("input[data-item]").forEach((x) => { x.disabled = true; });

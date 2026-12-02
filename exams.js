@@ -460,6 +460,12 @@ const ExamStore = (function () {
     return res.json();
   }
 
+  // Capacitación habilita (o quita la habilitación) para el examen de su nivel sin completar el plan.
+  async function planHabilitar(marca, dni, ok) {
+    const res = await rpcConClave("plan_habilitar", { p_marca: marca, p_dni: dni, p_ok: !!ok });
+    return res.json();
+  }
+
   // Quienes completaron su nivel y esperan que los citen a sala.
   async function planListos(marca) {
     const res = await rpcConClave("plan_listos", { p_marca: marca }, true);
@@ -496,6 +502,7 @@ const ExamStore = (function () {
     planLocal,
     planPersona,
     planMarcar,
+    planHabilitar,
     planListos,
     planTalleres,
     tallerAbrir,
