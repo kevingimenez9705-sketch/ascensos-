@@ -965,8 +965,7 @@
     let txt = `Faltan ${p.total - p.hechos}`;
     if (p.referente) { cls = "resultado-aprobado"; txt = "★ Referente Zonal"; }
     else if (p.aprobado_hasta >= p.nivel) { cls = "resultado-no-asistio"; txt = "Aprobado por puesto"; }
-    else if (p.habilitado && p.citado) { cls = "resultado-aprobado"; txt = "Habilitado · citado hoy"; }
-    else if (p.habilitado) { cls = "resultado-aprobado"; txt = "Habilitado · listo para citar"; }
+    else if (p.habilitado) { cls = "resultado-aprobado"; txt = "Habilitado · puede rendir"; }
     else if (p.completo && p.citado) { cls = "resultado-aprobado"; txt = "Citado hoy"; }
     else if (p.completo && p.nivel < 4) { cls = "resultado-aprobado"; txt = "Listo para citar"; }
     else if (p.completo) { cls = "resultado-aprobado"; txt = "Completo"; }
@@ -980,9 +979,7 @@
     const ex = plan.examen ? NIVELES_ONLINE[plan.examen] : null;
     if (plan.referente_zonal) return "★ Nivel 4 completo: referente para subir a Gerente Zonal.";
     if (!plan.sigue_plan) return `Nivel ${plan.nivel} aprobado por su puesto.` + (ex ? ` Rinde el examen de ${ex} como hasta ahora.` : "");
-    if (plan.habilitado && ex) return plan.citado_hoy
-      ? `Habilitado por Capacitación y citado hoy: ya puede rendir el examen de ${ex}.`
-      : `Habilitado por Capacitación para el examen de ${ex}: listo para citar a sala.`;
+    if (plan.habilitado && ex) return `Habilitado por Capacitación: ya puede rendir el examen de ${ex}, sin citación.`;
     if (plan.completo && ex) return plan.citado_hoy
       ? `Nivel completo y citado hoy: ya puede rendir el examen de ${ex}.`
       : `Nivel completo: listo para citar a sala para el examen de ${ex}.`;
@@ -1034,7 +1031,7 @@
       if (hab) hab.addEventListener("click", async () => {
         const ok = hab.dataset.habilitar === "1";
         if (!confirm(ok
-          ? "¿Habilitar a esta persona para el examen aunque no haya completado su nivel? Va a aparecer en Listos para citar."
+          ? "¿Habilitar a esta persona para el examen aunque no haya completado su nivel? Va a poder rendirlo sin citación."
           : "¿Quitar la habilitación? Va a tener que completar su nivel para rendir.")) return;
         hab.disabled = true;
         try {
@@ -1180,7 +1177,7 @@
       <div class="org-header">
         <div>
           <h2>Plan de carrera</h2>
-          <p class="panel-sub">Abrí un taller para que cada persona registre su asistencia con su DNI y el código del día. Con el nivel completo aparece en <b>Listos para citar</b>; el examen se rinde citado a sala. El plan de cada persona se ve tocándola en <b>Personal del local</b>.</p>
+          <p class="panel-sub">Abrí un taller para que cada persona registre su asistencia con su DNI y el código del día. Con el nivel completo aparece en <b>Listos para citar</b>; el examen se rinde citado a sala (quien tiene habilitación de Capacitación rinde sin citación). El plan de cada persona se ve tocándola en <b>Personal del local</b>.</p>
         </div>
       </div>`;
 
@@ -1917,7 +1914,7 @@
       <div class="org-header">
         <div>
           <h2>Habilitaciones</h2>
-          <p class="panel-sub">La persona puede rendir online el nivel habilitado sin haber aprobado los anteriores (por ejemplo, si los rindió en papel); en el examen le figuran como <b>Eximido</b>. Si desaprueba, se mantiene la espera de 48 hs.</p>
+          <p class="panel-sub">La persona puede rendir online el nivel habilitado sin haber aprobado los anteriores (por ejemplo, si los rindió en papel); en el examen le figuran como <b>Eximido</b>. No hace falta citarla: puede rendir cuando quiera. Si desaprueba, se mantiene la espera de 48 hs.</p>
         </div>
       </div>
 
