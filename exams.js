@@ -90,10 +90,10 @@ const ExamStore = (function () {
       return send(guardada);
     }
     try {
-      return await send(claveCapacitacion(false));
+      return await send(await claveCapacitacion(false));
     } catch (err) {
       if (!/clave incorrecta/i.test(err.message)) throw err;
-      return send(claveCapacitacion(true));
+      return send(await claveCapacitacion(true));
     }
   }
 
@@ -154,10 +154,44 @@ const ExamStore = (function () {
     } catch (e) { /* sin almacenamiento: queda en memoria */ }
   }
 
-  function claveCapacitacion(incorrecta) {
+  // Pide la clave en una ventanita de la propia página. No usa prompt(): dentro de
+  // un iframe o con las ventanas emergentes bloqueadas devuelve vacío al instante
+  // y la acción terminaba en "se canceló" sin llegar a pedir nada.
+  function pedirClave(incorrecta) {
+    if (typeof HTMLDialogElement !== "function") {
+      return Promise.resolve(prompt(incorrecta ? "Clave incorrecta. Ingresá la clave de Capacitación:" : "Clave de Capacitación:"));
+    }
+    return new Promise((resolve) => {
+      const dlg = document.createElement("dialog");
+      dlg.className = "edit-dialog";
+      dlg.innerHTML = `
+        <form method="dialog" class="exam-form clave-form">
+          <h3>Clave de Capacitación</h3>
+          <p class="exam-form-hint"></p>
+          <div class="clave-fila">
+            <label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
+            <button type="submit" class="btn-primary" style="--brand-color:#263449">Entrar</button>
+            <button type="button" class="btn-ghost" data-cancelar>Cancelar</button>
+          </div>
+        </form>`;
+      dlg.querySelector(".exam-form-hint").textContent = incorrecta
+        ? "La clave no es correcta. Escribila de nuevo."
+        : "Queda guardada en este navegador.";
+      let valor = null;
+      const form = dlg.querySelector("form");
+      form.addEventListener("submit", () => { valor = form.elements.clave.value; });
+      dlg.querySelector("[data-cancelar]").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("close", () => { dlg.remove(); resolve(valor); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+      form.elements.clave.focus();
+    });
+  }
+
+  async function claveCapacitacion(incorrecta) {
     let clave = claveGuardada();
     if (!clave || incorrecta) {
-      clave = prompt(incorrecta ? "Clave incorrecta. Ingresá la clave de Capacitación:" : "Clave de Capacitación:");
+      clave = String((await pedirClave(incorrecta)) || "").trim();
       if (!clave) throw new Error("se canceló");
       guardarClave(clave);
     }
@@ -190,10 +224,10 @@ const ExamStore = (function () {
       return rpcOnline(fn, Object.assign({ p_clave: clave }, params));
     }
     try {
-      return await rpcOnline(fn, Object.assign({ p_clave: claveCapacitacion(false) }, params));
+      return await rpcOnline(fn, Object.assign({ p_clave: await claveCapacitacion(false) }, params));
     } catch (err) {
       if (!/clave incorrecta/i.test(err.message)) throw err;
-      return rpcOnline(fn, Object.assign({ p_clave: claveCapacitacion(true) }, params));
+      return rpcOnline(fn, Object.assign({ p_clave: await claveCapacitacion(true) }, params));
     }
   }
 
