@@ -1177,7 +1177,7 @@
       <div class="org-header">
         <div>
           <h2>Plan de carrera</h2>
-          <p class="panel-sub">Abrí un taller para que cada persona registre su asistencia con su DNI y el código del día. Con el nivel completo aparece en <b>Listos para citar</b>; el examen se rinde citado a sala (quien tiene habilitación de Capacitación rinde sin citación). El plan de cada persona se ve tocándola en <b>Personal del local</b>.</p>
+          <p class="panel-sub">Abrí un taller para que cada persona registre su asistencia con su DNI y el código del día. Con el nivel completo aparece en <b>Listos para citar</b>. El plan es de seguimiento: para rendir el examen no hace falta completarlo ni estar citado. El plan de cada persona se ve tocándola en <b>Personal del local</b>.</p>
         </div>
       </div>`;
 
@@ -1723,7 +1723,7 @@
           <td>${escapeHtml(NIVELES_ONLINE[c.nivel] || c.nivel)}</td>
           <td><span class="resultado-badge resultado-${ESTADO_BADGE[c.estado]}">${ESTADOS_CITA[c.estado]}</span></td>
           <td>${c.condicion ? escapeHtml(`${c.condicion} (${c.porcentaje}%)`) : "—"}</td>
-          <td class="col-actions">${c.estado === "citado" ? `<button class="row-delete cita-quitar" data-id="${c.id}" title="Quitar citación">${icon("trash", { size: 15 })}</button>` : ""}</td>
+          <td class="col-actions"><button class="row-delete cita-quitar" data-id="${c.id}" title="Quitar citación">${icon("trash", { size: 15 })}</button></td>
         </tr>`).join("");
     }
 
