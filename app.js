@@ -317,7 +317,7 @@
   ];
 
   const QUICK_LINKS = [
-    { name: "Icheck", image: "assets/logos/quick-icheck.png", color: "#1b998a", href: "https://drive.google.com/drive/u/3/folders/1Qntxhq59U6ELX6T8nWSEWiKqLQQwVWns" },
+    { name: "Icheck", image: "assets/logos/quick-icheck.png", color: "#1b998a", href: "https://script.google.com/a/macros/gastrobsas.com.ar/s/AKfycby45hRDFVjdozQ4aNNora2KKB7WuZOG6Cr812e8tKOdPdYrbMEX4lEMkwPxA6-rOVIg/exec" },
     { name: "Bloques A2", image: "assets/logos/quick-bloques.png", color: "#3949ab", href: "https://drive.google.com/drive/u/3/folders/1jt4Vv3jgvlqcAXFfQ9PSkwaUvD_aRLuX" },
     { name: "Organigramas", image: "assets/logos/quick-organigramas.png", color: "#2ea8dc", href: "https://drive.google.com/drive/u/3/folders/1VdwO7uJscKcv1NYLHoDoIi3-Oeyb4FhN" },
     { name: "Manuales", image: "assets/logos/quick-manuales.png", color: "#14577a", href: "https://drive.google.com/drive/u/3/folders/1o_q9nqF6GYvQtVtvVWRDrb3L4gx0QRVm" },
