@@ -35,9 +35,6 @@ const ASCENSOS_DATA = {
       // Organigrama Hamburguesas Extremas (fuente: organigrama oficial, actualizado al 01/12/2026).
       // Locales marcados "Próximamente" en el organigrama oficial (aún sin abrir).
       proximamente: ["Quilmes", "Chilavert", "Cordoba"],
-      // Locales que se pueden elegir en citaciones y habilitaciones pero todavía no tienen zonal asignado.
-      // Al saber el zonal: pasarlos a su lista de locales y sacarlos de acá.
-      localesSinZonal: ["Lezama"],
       organigrama: {
         comercial: {
           name: "Evangelina Rodriguez",
@@ -82,7 +79,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 5422 5628",
                 email: "marianela.mazzeo@extremas.com.ar",
-                locales: ["Varela", "Glew", "Lanus", "Adrogué"],
+                locales: ["Varela", "Glew", "Lanus", "Adrogué", "Lezama"],
               },
               {
                 id: "alejandra-gervan",
