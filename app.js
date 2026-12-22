@@ -1660,7 +1660,6 @@
     if (!brand) return [];
     const org = OrgOverrides.effectiveOrg(brand);
     return org.regionales.reduce((acc, r) => acc.concat(localNamesForRegional(r)), [])
-      .concat(brand.localesSinZonal || [])
       .sort((a, b) => a.localeCompare(b, "es"));
   }
 
