@@ -32,9 +32,9 @@ const ASCENSOS_DATA = {
         phone: "11 3611 8446",
         email: "evangelina.rodriguez@extremas.com.ar",
       },
-      // Organigrama Hamburguesas Extremas (fuente: organigrama oficial, actualizado al 01/12/2026).
+      // Organigrama Hamburguesas Extremas (fuente: organigrama oficial Enero 2027).
       // Locales marcados "Próximamente" en el organigrama oficial (aún sin abrir).
-      proximamente: ["Quilmes", "Chilavert", "Cordoba"],
+      proximamente: ["Mar del Plata 2", "Bernal", "Tandil", "Rafael Castillo", "Constitucion", "San Nicolas", "Del Viso", "Santa Fe", "Savio", "Cordoba", "Bella Vista", "Palermo", "Lacroze"],
       organigrama: {
         comercial: {
           name: "Evangelina Rodriguez",
@@ -42,10 +42,10 @@ const ASCENSOS_DATA = {
           phone: "11 3611 8446",
           email: "evangelina.rodriguez@extremas.com.ar",
           asistente: {
-            name: "Yohanna Masucci",
+            name: "Yamila Lugo",
             role: "Responsable Performance Delivery",
-            phone: "11 2630 3924",
-            email: "yohanna.masucci@extremas.com.ar",
+            phone: "11 3927 9756",
+            email: "yamila.lugo@extremas.com.ar",
           },
         },
         regionales: [
@@ -63,15 +63,15 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2682 4698",
                 email: "adriana.ibarra@extremas.com.ar",
-                locales: ["Avellaneda", "Wilde", "Pompeya", "Quilmes"],
+                locales: ["Quilmes", "Wilde", "Mar del Plata", "Berazategui", "La Plata", "Mar del Plata 2", "Bernal"],
               },
               {
-                id: "yamila-lugo",
-                name: "Yamila Lugo",
+                id: "mariano-artigue",
+                name: "Mariano Artigue",
                 role: "GTE Zonal",
-                phone: "11 3927 9756",
-                email: "yamila.lugo@extremas.com.ar",
-                locales: ["Monte Grande", "Lomas de Zamora", "La Plata", "Banfield", "Berazategui"],
+                phone: "11 5006 2830",
+                email: "mariano.artigue@extremas.com.ar",
+                locales: ["Adrogué", "Banfield", "Lomas de Zamora", "Monte Grande", "Tandil", "Rafael Castillo"],
               },
               {
                 id: "marianela-mazzeo",
@@ -79,15 +79,15 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 5422 5628",
                 email: "marianela.mazzeo@extremas.com.ar",
-                locales: ["Varela", "Glew", "Lanus", "Adrogué", "Lezama"],
+                locales: ["Solano", "Temperley", "Lanus", "Glew", "Varela", "Lezama"],
               },
               {
                 id: "alejandra-gervan",
                 name: "Alejandra Gervan",
-                role: "GTE Zonal (entrenando)",
+                role: "GTE Zonal",
                 phone: "11 2688 8045",
                 email: "alejandra.gervan@extremas.com.ar",
-                locales: ["Florida", "Tucuman", "Solano", "Temperley", "Pellegrini"],
+                locales: ["Avellaneda", "Pompeya", "Pellegrini", "Florida", "Tucuman", "Constitucion"],
               },
             ],
           },
@@ -100,20 +100,12 @@ const ASCENSOS_DATA = {
             asistente: null,
             zonales: [
               {
-                id: "mariano-artigue",
-                name: "Mariano Artigue",
+                id: "yohanna-masucci",
+                name: "Yohanna Masucci",
                 role: "GTE Zonal",
-                phone: "11 5006 2830",
-                email: "mariano.artigue@extremas.com.ar",
-                locales: ["Castelar", "Merlo", "Ramos", "Moreno", "El Palomar"],
-              },
-              {
-                id: "fernando-buosi",
-                name: "Fernando Buosi",
-                role: "GTE Zonal",
-                phone: "11 2792 6162",
-                email: "fernando.buosi@extremas.com.ar",
-                locales: ["Rodriguez", "Lujan", "Zarate", "Moron"],
+                phone: "11 2630 3924",
+                email: "yohanna.masucci@extremas.com.ar",
+                locales: ["Lujan", "Rodriguez", "Zarate", "San Nicolas", "Del Viso"],
               },
               {
                 id: "facundo-gimenez",
@@ -121,7 +113,15 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3868 6567",
                 email: "facundo.gimenez@extremas.com.ar",
-                locales: ["Laferrere", "San Justo", "Crovara", "Jose C. Paz", "Rosario"],
+                locales: ["Rosario", "Crovara", "Gonzalez Catan", "Jose C. Paz", "Laferrere", "San Justo", "Santa Fe"],
+              },
+              {
+                id: "fernando-buosi",
+                name: "Fernando Buosi",
+                role: "GTE Zonal",
+                phone: "11 2792 6162",
+                email: "fernando.buosi@extremas.com.ar",
+                locales: ["Moron", "Castelar", "El Palomar", "Merlo", "Moreno", "Ramos"],
               },
               {
                 id: "juan-pereyra",
@@ -129,7 +129,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 7618 2436",
                 email: "juan.pereyra@extremas.com.ar",
-                locales: ["Polvorines", "Tortuguitas", "Pilar", "Alberti"],
+                locales: ["Polvorines", "Tortuguitas", "Pilar", "Alberti", "Savio"],
               },
               {
                 id: "jaquelina-polo",
@@ -158,6 +158,14 @@ const ASCENSOS_DATA = {
                 locales: ["Caballito", "Liniers", "Mataderos", "San Martin", "Chilavert"],
               },
               {
+                id: "salome-rodriguez",
+                name: "Salome Rodriguez",
+                role: "GTE Zonal",
+                phone: "11 3361 2557",
+                email: "salome.rodriguez@extremas.com.ar",
+                locales: ["Loma Hermosa", "Hurlingham", "Caseros", "Munro", "José L. Suarez"],
+              },
+              {
                 id: "roxana-gorosito",
                 name: "Roxana Gorosito",
                 role: "GTE Zonal",
@@ -171,15 +179,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2630 2878",
                 email: "lautaro.tesi@extremas.com.ar",
-                locales: ["San Fernando", "Virreyes", "Pacheco", "Vicente Lopez", "Cordoba"],
-              },
-              {
-                id: "salome-rodriguez",
-                name: "Salome Rodriguez",
-                role: "GTE Zonal",
-                phone: "11 3361 2557",
-                email: "salome.rodriguez@extremas.com.ar",
-                locales: ["Loma Hermosa", "Hurlingham", "Caseros", "Munro", "José L. Suarez"],
+                locales: ["San Fernando", "Virreyes", "Pacheco", "Vicente Lopez", "Cordoba", "Bella Vista"],
               },
               {
                 id: "mayra-agmatt",
@@ -187,7 +187,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3301 9234",
                 email: "mayra.agmatt@extremas.com.ar",
-                locales: ["Once", "Callao", "Pueyrredon", "Flores", "Flores 2"],
+                locales: ["Once", "Callao", "Pueyrredon", "Flores", "Flores 2", "Palermo", "Lacroze"],
               },
             ],
           },
@@ -207,9 +207,10 @@ const ASCENSOS_DATA = {
         phone: "11 2257 5088",
         email: "mauro.dallavalle@saboresexpress.com.ar",
       },
-      // Organigrama Sabores Express 2026 (fuente: PDF provisto por el usuario, actualizado al 01/12/2026).
+      // Organigrama Sabores Express (fuente: organigrama oficial Enero 2027). "Temporada 2027" va aparte:
+      // el organigrama oficial no le asigna regional ("grupo: true" = no es una persona).
       // Locales marcados "Próximamente" en el organigrama oficial (aún sin abrir).
-      proximamente: ["Ensenada", "La Plata 5", "Mar del Plata 6", "Tandil", "Avellaneda", "Burzaco", "Campana", "Villa Maria", "Pergamino", "Palermo", "Lacroze"],
+      proximamente: ["Lacroze", "Palermo", "Ensenada", "La Plata 5", "Mar del Plata 6", "Tandil", "Burzaco", "Avellaneda", "Pergamino", "Rosario 4", "Cordoba 2", "Cordoba 3", "Villa Maria"],
       organigrama: {
         comercial: {
           name: "Mauro Dalla Valle",
@@ -303,11 +304,10 @@ const ASCENSOS_DATA = {
                 locales: ["La Plata 1", "La Plata 2", "La Plata 3", "La Plata 4", "Lezama", "Ensenada", "La Plata 5"],
               },
               {
-                id: "magali-sandoval",
-                name: "Magali Sandoval",
-                role: "GTE Zonal",
-                phone: "11 5574 5202",
-                email: "magali.sandoval@saboresexpress.com.ar",
+                id: "yanina-erazo",
+                name: "Yanina Erazo",
+                role: "GTE Zonal (entrenando)",
+                email: "yanina.erazo@saboresexpress.com.ar",
                 locales: ["Berazategui 1", "Berazategui 2", "Solano", "Varela", "Cruce Varela", "Varela 2"],
               },
               {
@@ -324,7 +324,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2537 3963",
                 email: "tomas.moreno@saboresexpress.com.ar",
-                locales: ["El Jaguel", "Monte Grande 1", "Monte Grande 2", "Tristan Suarez", "Glew", "Ezeiza"],
+                locales: ["El Jaguel", "Monte Grande 1", "Monte Grande 2", "Tristan Suarez", "Glew", "Ezeiza", "Burzaco"],
               },
               {
                 id: "camila-carranza",
@@ -340,7 +340,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 7354 4356",
                 email: "guillermo.lobos@saboresexpress.com.ar",
-                locales: ["Lanus 2", "Lanus 3", "Lanus 4", "Adrogue", "Temperley 2", "Avellaneda", "Burzaco"],
+                locales: ["Lanus 2", "Lanus 3", "Lanus 4", "Adrogue", "Temperley 2", "Avellaneda"],
               },
               {
                 id: "tamara-migoya",
@@ -348,7 +348,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3945-9178",
                 email: "tamara.migoya@saboresexpress.com.ar",
-                locales: ["Gerli", "Banfield", "Valentina Alsina", "Temperley"],
+                locales: ["Gerli", "Banfield", "Valentina Alsina"],
               },
             ],
           },
@@ -371,7 +371,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2696 0273",
                 email: "ronaldo.arguello@saboresexpress.com.ar",
-                locales: ["Escobar 2", "Escobar 1", "Maschwitz", "Zarate", "San Nicolas", "Campana"],
+                locales: ["Escobar 2", "Escobar 1", "Zarate", "San Nicolas", "Campana", "Pergamino"],
               },
               {
                 id: "camila-almeida",
@@ -379,7 +379,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3586 2181",
                 email: "camila.almeida@saboresexpress.com.ar",
-                locales: ["San Fernando", "San Isidro 1", "San Isidro 2", "Virreyes", "Tigre"],
+                locales: ["Boulogne", "Pacheco 2", "Olivos", "Martinez", "Garin", "Maschwitz"],
               },
               {
                 id: "veronica-gonzalez",
@@ -398,12 +398,11 @@ const ASCENSOS_DATA = {
                 locales: ["Cruce Castelar", "Jose C Paz 1", "Jose C Paz 2", "Savio"],
               },
               {
-                id: "micaela-ponce",
-                name: "Micaela Ponce",
-                role: "GTE Zonal",
-                phone: "11 2881 4811",
-                email: "micaela.ponce@saboresexpress.com.ar",
-                locales: ["Boulogne", "Pacheco 2", "Olivos", "Martinez", "Garin"],
+                id: "yamila-britos",
+                name: "Yamila Britos",
+                role: "GTE Zonal (entrenando)",
+                email: "yamila.britos@saboresexpress.com.ar",
+                locales: ["San Fernando", "San Isidro 1", "San Isidro 2", "Tigre", "Virreyes"],
               },
               {
                 id: "giovanna-solerez",
@@ -411,7 +410,14 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2861-1873",
                 email: "giovanna.solerez@saboresexpress.com.ar",
-                locales: ["Rosario 1", "Rosario 2", "Rosario 3", "Santa Fe Capital", "Parana", "Cordoba", "Villa Maria", "Pergamino"],
+                locales: ["Rosario 1", "Rosario 2", "Rosario 3", "Santa Fe Capital", "Parana", "Rosario 4"],
+              },
+              {
+                id: "daniela-frasso",
+                name: "Daniela Frasso",
+                role: "GTE Zonal (entrenando)",
+                email: "daniela.frasso@saboresexpress.com.ar",
+                locales: ["Cordoba", "Cordoba 2", "Cordoba 3", "Villa Maria"],
               },
               {
                 id: "mayra-basone",
@@ -505,7 +511,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2729 2158",
                 email: "greisnell.mejias@saboresexpress.com.ar",
-                locales: ["Santa Fe 1", "Villa Urquiza", "Entre Rios", "Boedo", "Palermo", "Lacroze"],
+                locales: ["Pellegrini", "Lavalle 1", "Tucuman", "Florida", "Retiro", "Villa Urquiza"],
               },
               {
                 id: "douglas-seprum",
@@ -513,7 +519,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 5601 3213",
                 email: "douglas.seprum@saboresexpress.com.ar",
-                locales: ["Belgrano", "Lavalle 1", "Tucuman", "Florida", "Retiro", "Pellegrini"],
+                locales: ["Belgrano", "Boedo", "Entre Rios", "Santa Fe 1", "Lacroze", "Palermo"],
               },
               {
                 id: "ezequiel-acosta",
@@ -538,6 +544,31 @@ const ASCENSOS_DATA = {
                 phone: "11 6202 5915",
                 email: "ariana.gomez@saboresexpress.com.ar",
                 locales: ["Corrientes 1", "Corrientes 2", "Corrientes 3", "Corrientes 4", "Flores 2"],
+              },
+            ],
+          },
+          {
+            id: "temporada-2027",
+            name: "Temporada 2027",
+            role: "Locales de temporada",
+            grupo: true,
+            asistente: null,
+            zonales: [
+              {
+                id: "michelle-alvarez",
+                name: "Michelle Alvarez",
+                role: "GTE Zonal",
+                phone: "11 2192 4072",
+                email: "michelle.alvarez@saboresexpress.com.ar",
+                locales: ["Santa Teresita 1", "Santa Teresita 2", "San Clemente"],
+              },
+              {
+                id: "magali-sandoval",
+                name: "Magali Sandoval",
+                role: "GTE Zonal",
+                phone: "11 5574 5202",
+                email: "magali.sandoval@saboresexpress.com.ar",
+                locales: ["San Bernardo 1", "San Bernardo 2", "Mar de Ajo"],
               },
             ],
           },
@@ -579,7 +610,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 3945-9178",
                 email: "tamara.migoya@saboresexpress.com.ar",
-                locales: ["Ciudadela", "Isidro Casanova"],
+                locales: ["Ciudadela", "Isidro Casanova", "Temperley"],
               },
             ],
           },

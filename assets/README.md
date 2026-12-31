@@ -29,10 +29,10 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Nombre | Rol | Archivo esperado |
 |---|---|---|
 | Evangelina Rodriguez | GTE Comercial | `assets/photos/hex-evangelina-rodriguez.jpg` (o `.png`) |
-| Yohanna Masucci | Responsable Performance Delivery | `assets/photos/hex-yohanna-masucci.jpg` (o `.png`) |
+| Yohanna Masucci | GTE Zonal | `assets/photos/hex-yohanna-masucci.jpg` (o `.png`) |
 | Facundo Aramburo | GTE Regional | `assets/photos/hex-facundo-aramburo.jpg` (o `.png`) |
 | Adriana Ibarra | GTE Zonal | `assets/photos/hex-adriana-ibarra.jpg` (o `.png`) |
-| Yamila Lugo | GTE Zonal | `assets/photos/hex-yamila-lugo.jpg` (o `.png`) |
+| Yamila Lugo | Responsable Performance Delivery | `assets/photos/hex-yamila-lugo.jpg` (o `.png`) |
 | Marianela Mazzeo | GTE Zonal | `assets/photos/hex-marianela-mazzeo.jpg` (o `.png`) |
 | Mayra Agmatt | GTE Zonal | `assets/photos/hex-mayra-agmatt.jpg` (o `.png`) |
 | Federico Gomez | GTE Regional | `assets/photos/hex-federico-gomez.jpg` (o `.png`) |
@@ -81,7 +81,9 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Camila Almeida | GTE Zonal | `assets/photos/sabores-camila-almeida.jpg` (o `.png`) |
 | Veronica Gonzalez | GTE Zonal | `assets/photos/sabores-veronica-gonzalez.jpg` (o `.png`) |
 | Aylen Ponce | GTE Zonal | `assets/photos/sabores-aylen-ponce.jpg` (o `.png`) |
-| Micaela Ponce | GTE Zonal | `assets/photos/sabores-micaela-ponce.jpg` (o `.png`) |
+| Yanina Erazo | GTE Zonal (entrenando) | `assets/photos/sabores-yanina-erazo.jpg` (o `.png`) |
+| Yamila Britos | GTE Zonal (entrenando) | `assets/photos/sabores-yamila-britos.jpg` (o `.png`) |
+| Daniela Frasso | GTE Zonal (entrenando) | `assets/photos/sabores-daniela-frasso.jpg` (o `.png`) |
 | Mayra Basone | GTE Zonal (entrenando) | `assets/photos/sabores-mayra-basone.jpg` (o `.png`) |
 | Giovanna Solerez | GTE Zonal | `assets/photos/sabores-giovanna-solerez.jpg` (o `.png`) |
 | Lucia Velez | GTE Regional | `assets/photos/sabores-lucia-velez.jpg` (o `.png`) |
