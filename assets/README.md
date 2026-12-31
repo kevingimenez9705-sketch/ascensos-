@@ -65,7 +65,7 @@ Un archivo por persona, nombrado `<marca>-<nombre-en-slug>.jpg`.
 | Camila Fredes | GTE Zonal | `assets/photos/sabores-camila-fredes.jpg` (o `.png`) |
 | Pamela Maidana | GTE Zonal | `assets/photos/sabores-pamela-maidana.jpg` (o `.png`) |
 | Melanie Pueblas | GTE Zonal | `assets/photos/sabores-melanie-pueblas.jpg` (o `.png`) |
-| Pamela Gimenez | GTE Zonal | `assets/photos/sabores-pamela-gimenez.jpg` (o `.png`) |
+| Pamela Jimenez | GTE Zonal | `assets/photos/sabores-pamela-jimenez.jpg` (o `.png`) |
 | Agustin Sbampato | GTE Regional | `assets/photos/sabores-agustin-sbampato.jpg` (o `.png`) |
 | Natalia Giorgi | Asistente de Operaciones | `assets/photos/sabores-natalia-giorgi.jpg` (o `.png`) |
 | Franco Pedrazza | GTE Zonal | `assets/photos/sabores-franco-pedrazza.jpg` (o `.png`) |

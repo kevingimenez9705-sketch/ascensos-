@@ -207,8 +207,8 @@ const ASCENSOS_DATA = {
         phone: "11 2257 5088",
         email: "mauro.dallavalle@saboresexpress.com.ar",
       },
-      // Organigrama Sabores Express (fuente: organigrama oficial Enero 2027). "Temporada 2027" va aparte:
-      // el organigrama oficial no le asigna regional ("grupo: true" = no es una persona).
+      // Organigrama Sabores Express (fuente: organigrama oficial Enero 2027, más Santa Fe Capital 2).
+      // Los locales de "Temporada 2027" (Michelle Alvarez y Magali Sandoval) no se cargan.
       // Locales marcados "Próximamente" en el organigrama oficial (aún sin abrir).
       proximamente: ["Lacroze", "Palermo", "Ensenada", "La Plata 5", "Mar del Plata 6", "Tandil", "Burzaco", "Avellaneda", "Pergamino", "Rosario 4", "Cordoba 2", "Cordoba 3", "Villa Maria"],
       organigrama: {
@@ -266,7 +266,7 @@ const ASCENSOS_DATA = {
               },
               {
                 id: "pamela-gimenez",
-                name: "Pamela Gimenez",
+                name: "Pamela Jimenez",
                 role: "GTE Zonal",
                 phone: "11 2876 5083",
                 email: "pamela.gimenez@saboresexpress.com.ar",
@@ -410,7 +410,7 @@ const ASCENSOS_DATA = {
                 role: "GTE Zonal",
                 phone: "11 2861-1873",
                 email: "giovanna.solerez@saboresexpress.com.ar",
-                locales: ["Rosario 1", "Rosario 2", "Rosario 3", "Santa Fe Capital", "Parana", "Rosario 4"],
+                locales: ["Rosario 1", "Rosario 2", "Rosario 3", "Santa Fe Capital", "Santa Fe Capital 2", "Parana", "Rosario 4"],
               },
               {
                 id: "daniela-frasso",
@@ -544,31 +544,6 @@ const ASCENSOS_DATA = {
                 phone: "11 6202 5915",
                 email: "ariana.gomez@saboresexpress.com.ar",
                 locales: ["Corrientes 1", "Corrientes 2", "Corrientes 3", "Corrientes 4", "Flores 2"],
-              },
-            ],
-          },
-          {
-            id: "temporada-2027",
-            name: "Temporada 2027",
-            role: "Locales de temporada",
-            grupo: true,
-            asistente: null,
-            zonales: [
-              {
-                id: "michelle-alvarez",
-                name: "Michelle Alvarez",
-                role: "GTE Zonal",
-                phone: "11 2192 4072",
-                email: "michelle.alvarez@saboresexpress.com.ar",
-                locales: ["Santa Teresita 1", "Santa Teresita 2", "San Clemente"],
-              },
-              {
-                id: "magali-sandoval",
-                name: "Magali Sandoval",
-                role: "GTE Zonal",
-                phone: "11 5574 5202",
-                email: "magali.sandoval@saboresexpress.com.ar",
-                locales: ["San Bernardo 1", "San Bernardo 2", "Mar de Ajo"],
               },
             ],
           },
